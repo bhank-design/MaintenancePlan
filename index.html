@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maintenance Plan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { darkMode: 'class' };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+  }
+  .print-only { display: none; }
+
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-track {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .toast { animation: toastIn .25s ease-out; }
+
+  * { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    border: 3px solid rgba(255,255,255,0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    animation: spin .8s linear infinite;
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans min-h-screen">
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-blue-950/95 backdrop-blur">
+  <div class="spinner mb-4"></div>
+  <p class="text-white font-semibold text-lg">Memuat Aplikasi...</p>
+  <p class="text-blue-200 text-xs mt-1">Mohon tunggu sebentar</p>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-950 dark:from-slate-950 dark:via-blue-950 dark:to-slate-900">
+  <button onclick="toggleTheme()" id="themeToggleLogin"
+    class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xl backdrop-blur z-10"
+    title="Ganti tema">🌙</button>
+
+  <div class="w-full max-w-md">
+    <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur rounded-2xl shadow-2xl p-8 border border-white/40 dark:border-slate-700">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-blue-800 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 font-bold text-xl shadow-lg">MP</div>
+        <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Maintenance Plan</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Masuk untuk mengakses sistem operasional</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4" autocomplete="off">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="nama@perusahaan.com"
+            class="w-full px-3 py-2.5 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPass" type="password" required placeholder="••••••••"
+              class="w-full px-3 py-2.5 pr-11 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="togglePass('loginPass', this)" tabindex="-1"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400" title="Lihat password">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="loginError" class="text-sm text-red-600 dark:text-red-400 hidden"></div>
+        <button type="submit" id="loginBtn"
+          class="w-full bg-blue-800 hover:bg-blue-900 text-white font-semibold py-2.5 rounded-lg transition shadow-md">
+          Masuk
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-6">
+        Akun dikelola oleh Super Admin. Hubungi admin bila lupa akses.
+      </p>
+    </div>
+
+    <p class="text-center text-xs text-white/80 mt-5">
+      Design by <span class="font-semibold text-white">Anggishankngap Ulumonggo</span>
+    </p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appContainer" class="hidden min-h-screen flex flex-col">
+
+  <header class="bg-blue-900 dark:bg-slate-950 text-white shadow-md no-print sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-white/20 rounded-lg flex items-center justify-center font-bold">MP</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Maintenance Plan</h1>
+          <p class="text-xs text-blue-100 dark:text-slate-400" id="headerUserInfo">—</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="switchTab('board')" id="tabBtn-board" class="px-3 py-1.5 rounded-lg text-sm font-medium">Dashboard</button>
+        <button onclick="switchTab('workplan')" id="tabBtn-workplan" class="px-3 py-1.5 rounded-lg text-sm font-medium">Work Plan</button>
+        <button onclick="switchTab('pivot')" id="tabBtn-pivot" class="px-3 py-1.5 rounded-lg text-sm font-medium">Rekap</button>
+        <button onclick="openUserModal()" id="btnUsers" class="admin-only px-3 py-1.5 rounded-lg text-sm font-medium">Kelola User</button>
+
+        <button onclick="toggleTheme()" id="themeToggle"
+          class="ml-1 w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg"
+          title="Ganti tema">🌙</button>
+
+        <button onclick="logout()" class="ml-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-red-500 hover:bg-red-600 text-white">Keluar</button>
+      </div>
+    </div>
+
+    <div class="bg-blue-950/70 dark:bg-slate-900 border-t border-white/10 overflow-hidden">
+      <div class="max-w-7xl mx-auto flex items-center">
+        <div class="flex-1 overflow-hidden py-1.5">
+          <div id="motivationTrack" class="marquee-track text-xs sm:text-sm text-blue-50 dark:text-slate-300"></div>
+        </div>
+        <button onclick="openMotivationModal()" id="btnMotivation"
+          class="admin-only shrink-0 px-2 py-1 m-1 rounded bg-white/15 hover:bg-white/25 text-xs" title="Kelola motivasi">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="print-only p-6 border-b-2 border-slate-800 mb-4">
+    <h1 class="text-2xl font-bold uppercase">Laporan Maintenance Plan</h1>
+    <p class="text-sm text-slate-600">Dokumen Operasional • Dicetak: <span id="printDate"></span></p>
+    <p class="text-xs text-slate-500 mt-1">Design by Anggishankngap Ulumonggo</p>
+  </div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <section id="tab-board" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <p class="text-xs uppercase font-semibold text-slate-500 dark:text-slate-400">Total Aktivitas</p>
+          <p id="kpiTotal" class="text-3xl font-bold text-slate-800 dark:text-white mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <p class="text-xs uppercase font-semibold text-emerald-600 dark:text-emerald-400">Completed</p>
+          <p id="kpiCompleted" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <p class="text-xs uppercase font-semibold text-amber-600 dark:text-amber-400">In Progress / Open</p>
+          <p id="kpiOpen" class="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <p class="text-xs uppercase font-semibold text-red-600 dark:text-red-400">Overdue</p>
+          <p id="kpiOverdue" class="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <h2 class="font-bold text-slate-800 dark:text-white mb-4">Progres Pekerjaan per PIC</h2>
+          <canvas id="picChart" height="120"></canvas>
+        </div>
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+          <h2 class="font-bold text-slate-800 dark:text-white mb-4">Distribusi Status</h2>
+          <canvas id="statusChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-workplan" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <input id="searchInput" type="text" placeholder="Cari Work Plan / deskripsi..." oninput="renderTable()"
+            class="px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="filterPic" onchange="renderTable()"
+            class="px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+            <option value="">Semua PIC</option>
+            <option value="BUILDING">BUILDING</option>
+            <option value="ELECTRICAL">ELECTRICAL</option>
+            <option value="MECHANICAL">MECHANICAL</option>
+            <option value="UTILITY">UTILITY</option>
+          </select>
+          <select id="filterStatus" onchange="renderTable()"
+            class="px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+            <option value="">Semua Status</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+            <input id="filterOverdue" type="checkbox" onchange="renderTable()" class="w-4 h-4 rounded text-red-600" />
+            Overdue saja
+          </label>
+          <button onclick="resetFilters()" class="px-2 py-1 text-xs text-slate-500 dark:text-slate-400 hover:underline">Reset</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="admin-only px-3 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-lg text-sm font-medium cursor-pointer">
+            Import CSV
+            <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+          </label>
+          <button onclick="exportCSV()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium">Export CSV</button>
+          <button onclick="backupJSON()" class="px-3 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg text-sm font-medium" title="Backup data JSON">Backup</button>
+          <button onclick="openModal()" class="admin-only px-3 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-sm font-medium">+ Tambah Tugas</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 uppercase text-xs">
+            <tr>
+              <th class="px-4 py-3">Work Plan</th>
+              <th class="px-4 py-3">Deskripsi</th>
+              <th class="px-4 py-3">PIC</th>
+              <th class="px-4 py-3">Target</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Approval</th>
+              <th class="px-4 py-3">Foto</th>
+              <th class="px-4 py-3 text-right no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="workplanTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-pivot" class="hidden space-y-4">
+      <div class="flex justify-between items-center no-print">
+        <h2 class="text-lg font-bold text-slate-800 dark:text-white">Rekapitulasi Pivot per PIC & Status</h2>
+        <button onclick="printReport()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-sm font-medium">Cetak Laporan PDF</button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-blue-900 dark:bg-slate-700 text-white uppercase text-xs">
+            <tr>
+              <th class="px-4 py-3">PIC</th>
+              <th class="px-4 py-3 text-center">Total</th>
+              <th class="px-4 py-3 text-center">Open</th>
+              <th class="px-4 py-3 text-center">In Progress</th>
+              <th class="px-4 py-3 text-center">Completed</th>
+              <th class="px-4 py-3 text-center">Overdue</th>
+              <th class="px-4 py-3 text-center">Progres</th>
+            </tr>
+          </thead>
+          <tbody id="pivotTableBody" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+        </table>
+      </div>
+
+      <div class="print-only mt-12 grid grid-cols-2 gap-8 text-center text-sm">
+        <div>
+          <p class="mb-16">Dibuat Oleh,</p>
+          <p class="font-bold underline">( ________________________ )</p>
+          <p class="text-slate-500">Admin / Planner</p>
+        </div>
+        <div>
+          <p class="mb-16">Disetujui Oleh,</p>
+          <p class="font-bold underline">( ________________________ )</p>
+          <p class="text-slate-500">Maintenance Supervisor</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-700 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    Maintenance Plan &copy; <span id="footYear"></span> &nbsp;•&nbsp; Design by <span class="font-semibold text-slate-700 dark:text-slate-200">Anggishankngap Ulumonggo</span>
+  </footer>
+</div>
+
+<!-- MODAL: TUGAS -->
+<div id="taskModal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-2xl my-8 overflow-hidden border border-slate-200 dark:border-slate-700">
+    <div class="bg-slate-100 dark:bg-slate-700 px-6 py-4 flex justify-between items-center border-b border-slate-200 dark:border-slate-600">
+      <h3 id="modalTitle" class="font-bold text-lg text-slate-800 dark:text-white">Tambah Tugas Maintenance</h3>
+      <button onclick="closeModal()" class="text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-xl font-bold">&times;</button>
+    </div>
+
+    <form id="taskForm" class="p-6 space-y-4">
+      <input type="hidden" id="taskId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kode Work Plan</label>
+          <input id="taskCode" type="text" required placeholder="Contoh: FR5290"
+            class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">PIC / Divisi</label>
+          <select id="taskPic" class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+            <option value="BUILDING">BUILDING</option>
+            <option value="ELECTRICAL">ELECTRICAL</option>
+            <option value="MECHANICAL">MECHANICAL</option>
+            <option value="UTILITY">UTILITY</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Deskripsi Pekerjaan</label>
+        <textarea id="taskDesc" rows="2" required placeholder="Rincian pekerjaan..."
+          class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Target Selesai</label>
+          <input id="taskDue" type="date" required
+            class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Status</label>
+          <select id="taskStatus" class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="flex items-end pb-2">
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input id="taskApproved" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <span>Approved</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-600">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Foto Sebelum (Before)</label>
+          <input id="photoBeforeInput" type="file" accept="image/*" onchange="previewPhoto(event, 'before')"
+            class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-50 dark:file:bg-blue-900/40 file:text-blue-700 dark:file:text-blue-300" />
+          <img id="previewBefore" onclick="openLightbox(this.src)"
+            class="mt-2 h-28 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-600 hidden cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Foto Sesudah (After)</label>
+          <input id="photoAfterInput" type="file" accept="image/*" onchange="previewPhoto(event, 'after')"
+            class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-emerald-50 dark:file:bg-emerald-900/40 file:text-emerald-700 dark:file:text-emerald-300" />
+          <img id="previewAfter" onclick="openLightbox(this.src)"
+            class="mt-2 h-28 w-full object-cover rounded-lg border border-slate-200 dark:border-slate-600 hidden cursor-pointer" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan Perubahan (Log)</label>
+        <input id="taskNote" type="text" placeholder="Contoh: Suku cadang sudah dipasang..."
+          class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm" />
+      </div>
+
+      <div id="logHistoryBox" class="bg-slate-50 dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-600 max-h-28 overflow-y-auto text-xs text-slate-600 dark:text-slate-300 hidden">
+        <p class="font-semibold mb-1">Riwayat Aktivitas:</p>
+        <ul id="logHistoryList" class="space-y-1"></ul>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-600">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-lg text-sm font-medium">Batal</button>
+        <button type="submit" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-sm font-medium">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: KELOLA USER -->
+<div id="userModal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-2xl my-8 overflow-hidden border border-slate-200 dark:border-slate-700">
+    <div class="bg-slate-100 dark:bg-slate-700 px-6 py-4 flex justify-between items-center border-b border-slate-200 dark:border-slate-600">
+      <h3 class="font-bold text-lg text-slate-800 dark:text-white">Kelola User</h3>
+      <button onclick="closeUserModal()" class="text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-xl font-bold">&times;</button>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <div class="overflow-x-auto border border-slate-200 dark:border-slate-600 rounded-lg">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 uppercase text-xs">
+            <tr>
+              <th class="px-3 py-2">Email</th>
+              <th class="px-3 py-2">Role</th>
+              <th class="px-3 py-2">PIC</th>
+              <th class="px-3 py-2 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody" class="divide-y divide-slate-200 dark:divide-slate-600"></tbody>
+        </table>
+      </div>
+
+      <div class="border-t border-slate-200 dark:border-slate-600 pt-4">
+        <h4 class="font-semibold text-slate-800 dark:text-white mb-3 text-sm">Tambah / Ubah User</h4>
+        <form id="userForm" class="space-y-3" autocomplete="off">
+          <input type="hidden" id="userId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
+              <input id="userEmail" type="email" required placeholder="nama@perusahaan.com"
+                class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password <span class="text-slate-400 font-normal">(kosongkan bila tak diubah)</span></label>
+              <div class="relative">
+                <input id="userPass" type="password" placeholder="••••••••"
+                  class="w-full px-3 py-2 pr-10 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm" />
+                <button type="button" onclick="togglePass('userPass', this)" tabindex="-1"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Role</label>
+              <select id="userRole" class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+                <option value="teknisi">Teknisi</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">PIC (untuk teknisi)</label>
+              <select id="userPic" class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm">
+                <option value="">— (admin tidak perlu) —</option>
+                <option value="BUILDING">BUILDING</option>
+                <option value="ELECTRICAL">ELECTRICAL</option>
+                <option value="MECHANICAL">MECHANICAL</option>
+                <option value="UTILITY">UTILITY</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="resetUserForm()" class="px-3 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-lg text-sm font-medium">Reset</button>
+            <button type="submit" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-sm font-medium">Simpan User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MOTIVASI -->
+<div id="motivationModal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-lg my-8 overflow-hidden border border-slate-200 dark:border-slate-700">
+    <div class="bg-slate-100 dark:bg-slate-700 px-6 py-4 flex justify-between items-center border-b border-slate-200 dark:border-slate-600">
+      <h3 class="font-bold text-lg text-slate-800 dark:text-white">Kelola Motivasi</h3>
+      <button onclick="closeMotivationModal()" class="text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white text-xl font-bold">&times;</button>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-xs text-slate-500 dark:text-slate-400">Satu kalimat per baris. Kalimat akan berjalan di ticker.</p>
+      <textarea id="motivationText" rows="8"
+        class="w-full px-3 py-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg text-sm"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeMotivationModal()" class="px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-100 rounded-lg text-sm font-medium">Batal</button>
+        <button onclick="saveMotivation()" class="px-4 py-2 bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-sm font-medium">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="this.classList.add('hidden');this.classList.remove('flex')"
+  class="fixed inset-0 bg-black/90 hidden items-center justify-center z-[60] p-4 cursor-pointer">
+  <img id="lightboxImg" class="max-h-[90vh] max-w-[90vw] rounded-lg shadow-2xl" />
+</div>
+
+<!-- TOAST -->
+<div id="toastContainer" class="fixed bottom-4 right-4 z-[70] space-y-2 no-print"></div>
+
+<script>
+/* ============================================================
+   KONFIGURASI & UTIL
+   ============================================================ */
+const STORAGE = {
+  DATA: 'mp2026_data',
+  USERS: 'mp2026_users',
+  THEME: 'mp2026_theme',
+  MOTIV: 'mp2026_motiv',
+  SESSION: 'mp2026_session'
+};
+
+let currentUser = null;
+let tempBefore = '';
+let tempAfter = '';
+let picChartInstance = null;
+let statusChartInstance = null;
+
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const OBF_KEY = 'MPlan2026!';
+function obfuscate(str) {
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    out += String.fromCharCode(str.charCodeAt(i) ^ OBF_KEY.charCodeAt(i % OBF_KEY.length));
+  }
+  return btoa(unescape(encodeURIComponent(out)));
+}
+function deobfuscate(b64) {
+  try {
+    const raw = decodeURIComponent(escape(atob(b64)));
+    let out = '';
+    for (let i = 0; i < raw.length; i++) {
+      out += String.fromCharCode(raw.charCodeAt(i) ^ OBF_KEY.charCodeAt(i % OBF_KEY.length));
+    }
+    return out;
+  } catch { return ''; }
+}
+
+function toast(msg, type = 'info') {
+  const colors = {
+    info: 'bg-slate-800 dark:bg-slate-700',
+    success: 'bg-emerald-600',
+    error: 'bg-red-600',
+    warn: 'bg-amber-600'
+  };
+  const el = document.createElement('div');
+  el.className = `toast ${colors[type]} text-white text-sm px-4 py-2.5 rounded-lg shadow-lg`;
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+function togglePass(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  btn.innerHTML = isPass
+    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`
+    : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+}
+
+/* ============================================================
+   TEMA
+   ============================================================ */
+function applyTheme(theme) {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const icon = theme === 'dark' ? '☀️' : '🌙';
+  const btn1 = document.getElementById('themeToggle');
+  const btn2 = document.getElementById('themeToggleLogin');
+  if (btn1) btn1.textContent = icon;
+  if (btn2) btn2.textContent = icon;
+  localStorage.setItem(STORAGE.THEME, theme);
+  if (picChartInstance) renderDashboard();
+}
+function toggleTheme() {
+  const cur = localStorage.getItem(STORAGE.THEME) || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+applyTheme(localStorage.getItem(STORAGE.THEME) || 'light');
+
+/* ============================================================
+   SEED USERS — email & password TIDAK ditulis di HTML.
+   Yang tersimpan hanya HASH (email + password) yang di-obfuscate.
+   ============================================================ */
+const SUPER_ADMIN_HASHES = {
+  emailHash: '__EMAIL_HASH__',
+  passHash:  '__PASS_HASH__'
+};
+
+async function initUsers() {
+  let users = JSON.parse(localStorage.getItem(STORAGE.USERS) || 'null');
+  if (!users) {
+    users = [{
+      id: 'u-root',
+      emailHash: SUPER_ADMIN_HASHES.emailHash,
+      role: 'admin',
+      pic: '',
+      super: true,
+      passHash: SUPER_ADMIN_HASHES.passHash
+    }];
+    localStorage.setItem(STORAGE.USERS, JSON.stringify(users));
+  }
+  return users;
+}
+
+function loadUsers() {
+  return JSON.parse(localStorage.getItem(STORAGE.USERS) || '[]');
+}
+function saveUsers(users) {
+  localStorage.setItem(STORAGE.USERS, JSON.stringify(users));
+}
+
+/* ============================================================
+   DATA TUGAS
+   ============================================================ */
+const seedData = [
+  { id:'1', code:'FR5290', desc:'Engsel pintu kamar loper (205)', pic:'BUILDING', due:'2026-12-20', status:'Completed', approved:true, before:'', after:'', logs:['Data dibuat'] },
+  { id:'2', code:'FR5291', desc:'Kran pada wastafel patah', pic:'BUILDING', due:'2026-12-25', status:'In Progress', approved:false, before:'', after:'', logs:['Menunggu pengadaan kran baru'] },
+  { id:'3', code:'FR5293', desc:'AC panel kamar 405 kurang dingin', pic:'ELECTRICAL', due:'2026-12-30', status:'Open', approved:false, before:'', after:'', logs:['Jadwal inspeksi dibuat'] },
+  { id:'4', code:'FR5296', desc:'Suhu freezer tidak normal', pic:'MECHANICAL', due:'2026-12-24', status:'Open', approved:false, before:'', after:'', logs:['Perlu pengecekan kompresor'] },
+  { id:'5', code:'FR5299', desc:'Saklar lampu kamar mandi 412 ada sengatan listrik kecil', pic:'ELECTRICAL', due:'2026-12-29', status:'Completed', approved:true, before:'', after:'', logs:['Saklar diganti baru dan aman'] }
+];
+
+function loadData() {
+  const raw = localStorage.getItem(STORAGE.DATA);
+  if (!raw) {
+    localStorage.setItem(STORAGE.DATA, JSON.stringify(seedData));
+    return seedData;
+  }
+  return JSON.parse(raw);
+}
+function saveData(data) {
+  localStorage.setItem(STORAGE.DATA, JSON.stringify(data));
+}
+function isOverdue(item) {
+  if (item.status === 'Completed') return false;
+  const today = new Date().toISOString().split('T')[0];
+  return item.due && item.due < today;
+}
+
+/* ============================================================
+   MOTIVASI
+   ============================================================ */
+const DEFAULT_MOTIV = [
+  'Kerja aman, pulang selamat.',
+  'Preventif hari ini, hemat biaya besok.',
+  'Kebersihan area kerja cermin profesionalisme.',
+  'Periksa sebelum rusak, jangan menunggu rusak.',
+  'Tepat waktu, tepat mutu, tepat anggaran.',
+  'Utamakan K3 di setiap pekerjaan.',
+  'Kecilkan risiko, besarkan tanggung jawab.'
+];
+
+function loadMotiv() {
+  const raw = localStorage.getItem(STORAGE.MOTIV);
+  if (!raw) {
+    localStorage.setItem(STORAGE.MOTIV, JSON.stringify(DEFAULT_MOTIV));
+    return DEFAULT_MOTIV;
+  }
+  return JSON.parse(raw);
+}
+function saveMotiv(list) {
+  localStorage.setItem(STORAGE.MOTIV, JSON.stringify(list));
+}
+function renderMotivation() {
+  const list = loadMotiv();
+  const track = document.getElementById('motivationTrack');
+  if (!track) return;
+  const content = list.map(m => `<span class="mx-6">• ${m}</span>`).join('');
+  track.innerHTML = content + content;
+}
+
+/* ============================================================
+   LOGIN — cocokkan email lewat hash untuk super admin
+   ============================================================ */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="inline-block align-middle mr-2 spinner" style="width:16px;height:16px;border-width:2px;"></span>Memeriksa...';
+
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  err.classList.add('hidden');
+
+  const users = loadUsers();
+  const emailHashInput = await sha256(email);
+
+  const user = users.find(u => {
+    if (u.super) {
+      return deobfuscate(u.emailHash) === emailHashInput;
+    }
+    return u.email && u.email.toLowerCase() === email;
+  });
+
+  if (!user) {
+    err.textContent = 'Email atau password salah.';
+    err.classList.remove('hidden');
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+    return;
+  }
+
+  const inputHash = await sha256(pass);
+  const storedHash = deobfuscate(user.passHash);
+
+  if (inputHash !== storedHash) {
+    err.textContent = 'Email atau password salah.';
+    err.classList.remove('hidden');
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+    return;
+  }
+
+  currentUser = {
+    id: user.id,
+    email: email,
+    role: user.role,
+    pic: user.pic || null,
+    super: !!user.super
+  };
+  sessionStorage.setItem(STORAGE.SESSION, JSON.stringify(currentUser));
+  enterApp();
+});
+
+function enterApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appContainer').classList.remove('hidden');
+
+  const label = currentUser.super
+    ? 'Super Admin'
+    : currentUser.role === 'admin'
+      ? 'Admin'
+      : `Teknisi (PIC: ${currentUser.pic})`;
+  document.getElementById('headerUserInfo').textContent = `${currentUser.email} — ${label}`;
+
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.style.display = currentUser.role === 'admin' ? '' : 'none';
+  });
+
+  document.getElementById('footYear').textContent = new Date().getFullYear();
+  renderMotivation();
+  refreshAll();
+}
+
+function logout() {
+  sessionStorage.removeItem(STORAGE.SESSION);
+  currentUser = null;
+  document.getElementById('appContainer').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginForm').reset();
+  document.getElementById('loginError').classList.add('hidden');
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(tab) {
+  ['board','workplan','pivot'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+    const btn = document.getElementById(`tabBtn-${t}`);
+    const active = t === tab;
+    btn.classList.toggle('bg-white', active);
+    btn.classList.toggle('text-blue-800', active);
+    btn.classList.toggle('bg-white/15', !active);
+  });
+  refreshAll();
+}
+
+function getScopedData() {
+  const data = loadData();
+  if (currentUser && currentUser.role === 'teknisi') {
+    return data.filter(d => d.pic === currentUser.pic);
+  }
+  return data;
+}
+
+function refreshAll() {
+  renderDashboard();
+  renderTable();
+  renderPivot();
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const data = getScopedData();
+  const total = data.length;
+  const completed = data.filter(d => d.status === 'Completed').length;
+  const open = data.filter(d => d.status !== 'Completed').length;
+  const overdue = data.filter(isOverdue).length;
+
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiCompleted').textContent = completed;
+  document.getElementById('kpiOpen').textContent = open;
+  document.getElementById('kpiOverdue').textContent = overdue;
+
+  const isDark = document.documentElement.classList.contains('dark');
+  const textColor = isDark ? '#e2e8f0' : '#1e293b';
+  const gridColor = isDark ? '#334155' : '#e2e8e8';
+
+  const pics = ['BUILDING','ELECTRICAL','MECHANICAL','UTILITY'];
+  const picCompleted = pics.map(p => data.filter(d => d.pic === p && d.status === 'Completed').length);
+  const picPending = pics.map(p => data.filter(d => d.pic === p && d.status !== 'Completed').length);
+
+  if (picChartInstance) picChartInstance.destroy();
+  picChartInstance = new Chart(document.getElementById('picChart'), {
+    type: 'bar',
+    data: {
+      labels: pics,
+      datasets: [
+        { label: 'Completed', data: picCompleted, backgroundColor: '#10b981' },
+        { label: 'Belum Selesai', data: picPending, backgroundColor: '#f59e0b' }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: textColor } } },
+      scales: {
+        x: { stacked: true, ticks: { color: textColor }, grid: { color: gridColor } },
+        y: { stacked: true, beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+      }
+    }
+  });
+
+  const statusCounts = [
+    data.filter(d => d.status === 'Open').length,
+    data.filter(d => d.status === 'In Progress').length,
+    completed
+  ];
+  if (statusChartInstance) statusChartInstance.destroy();
+  statusChartInstance = new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Open','In Progress','Completed'],
+      datasets: [{ data: statusCounts, backgroundColor: ['#ef4444','#f59e0b','#10b981'] }]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color: textColor } } } }
+  });
+}
+
+/* ============================================================
+   TABEL WORK PLAN
+   ============================================================ */
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const fPic = document.getElementById('filterPic').value;
+  const fStatus = document.getElementById('filterStatus').value;
+  const fOverdue = document.getElementById('filterOverdue').checked;
+
+  const rows = getScopedData().filter(d => {
+    const matchQ = d.code.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q);
+    const matchPic = !fPic || d.pic === fPic;
+    const matchStatus = !fStatus || d.status === fStatus;
+    const matchOverdue = !fOverdue || isOverdue(d);
+    return matchQ && matchPic && matchStatus && matchOverdue;
+  });
+
+  const tbody = document.getElementById('workplanTableBody');
+  tbody.innerHTML = '';
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400 dark:text-slate-500">Tidak ada data yang cocok.</td></tr>`;
+    return;
+  }
+
+  rows.forEach(item => {
+    const overdue = isOverdue(item);
+    const badgeClass = item.status === 'Completed'
+      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+      : item.status === 'In Progress'
+        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
+        : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300';
+
+    const tr = document.createElement('tr');
+    tr.className = overdue
+      ? 'bg-red-50/60 dark:bg-red-900/20 hover:bg-red-50 dark:hover:bg-red-900/30'
+      : 'hover:bg-slate-50 dark:hover:bg-slate-700/50';
+    tr.innerHTML = `
+      <td class="px-4 py-3 font-semibold text-slate-800 dark:text-white whitespace-nowrap">${esc(item.code)}</td>
+      <td class="px-4 py-3 text-slate-700 dark:text-slate-200">${esc(item.desc)}</td>
+      <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-xs font-medium">${esc(item.pic)}</span></td>
+      <td class="px-4 py-3 whitespace-nowrap">${esc(item.due||'-')} ${overdue ? '<span class="ml-1 text-[10px] font-bold text-red-600 dark:text-red-400">OVERDUE</span>' : ''}</td>
+      <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-1 rounded-full text-xs font-semibold ${badgeClass}">${esc(item.status)}</span></td>
+      <td class="px-4 py-3 whitespace-nowrap text-xs">${item.approved ? '<span class="text-emerald-600 dark:text-emerald-400 font-bold">✓ Approved</span>' : '<span class="text-slate-400">Belum</span>'}</td>
+      <td class="px-4 py-3 whitespace-nowrap">
+        <div class="flex gap-1">
+          ${item.before ? `<img src="${item.before}" onclick="openLightbox(this.src)" class="w-7 h-7 object-cover rounded cursor-pointer border border-slate-300 dark:border-slate-600" title="Before" />` : ''}
+          ${item.after ? `<img src="${item.after}" onclick="openLightbox(this.src)" class="w-7 h-7 object-cover rounded cursor-pointer border border-slate-300 dark:border-slate-600" title="After" />` : ''}
+          ${!item.before && !item.after ? '<span class="text-xs text-slate-400">-</span>' : ''}
+        </div>
+      </td>
+      <td class="px-4 py-3 text-right whitespace-nowrap no-print">
+        <button onclick="editTask('${item.id}')" class="text-blue-700 dark:text-blue-400 hover:underline text-xs font-semibold mr-2">Edit</button>
+        ${currentUser?.role === 'admin' ? `<button onclick="deleteTask('${item.id}')" class="text-red-600 dark:text-red-400 hover:underline text-xs font-semibold">Hapus</button>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterPic').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterOverdue').checked = false;
+  renderTable();
+}
+
+/* ============================================================
+   PIVOT
+   ============================================================ */
+function renderPivot() {
+  const data = getScopedData();
+  const pics = ['BUILDING','ELECTRICAL','MECHANICAL','UTILITY'];
+  const tbody = document.getElementById('pivotTableBody');
+  tbody.innerHTML = '';
+
+  pics.forEach(pic => {
+    const list = data.filter(d => d.pic === pic);
+    const total = list.length;
+    const open = list.filter(d => d.status === 'Open').length;
+    const prog = list.filter(d => d.status === 'In Progress').length;
+    const comp = list.filter(d => d.status === 'Completed').length;
+    const over = list.filter(isOverdue).length;
+    const pct = total ? Math.round((comp / total) * 100) : 0;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="px-4 py-3 font-semibold dark:text-white">${pic}</td>
+      <td class="px-4 py-3 text-center dark:text-slate-200">${total}</td>
+      <td class="px-4 py-3 text-center text-red-600 dark:text-red-400">${open}</td>
+      <td class="px-4 py-3 text-center text-amber-600 dark:text-amber-400">${prog}</td>
+      <td class="px-4 py-3 text-center text-emerald-600 dark:text-emerald-400 font-semibold">${comp}</td>
+      <td class="px-4 py-3 text-center font-bold text-red-700 dark:text-red-400">${over}</td>
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-2">
+          <div class="flex-1 bg-slate-200 dark:bg-slate-600 rounded-full h-2 overflow-hidden">
+            <div class="bg-emerald-500 h-2 rounded-full" style="width:${pct}%"></div>
+          </div>
+          <span class="text-xs font-bold dark:text-slate-200 w-10 text-right">${pct}%</span>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ============================================================
+   MODAL TUGAS
+   ============================================================ */
+function openModal() {
+  tempBefore = '';
+  tempAfter = '';
+  document.getElementById('taskForm').reset();
+  document.getElementById('taskId').value = '';
+  document.getElementById('modalTitle').textContent = 'Tambah Tugas Maintenance';
+  document.getElementById('previewBefore').classList.add('hidden');
+  document.getElementById('previewAfter').classList.add('hidden');
+  document.getElementById('logHistoryBox').classList.add('hidden');
+  document.getElementById('taskApproved').disabled = currentUser?.role !== 'admin';
+  document.getElementById('taskModal').classList.remove('hidden');
+  document.getElementById('taskModal').classList.add('flex');
+}
+
+function editTask(id) {
+  const item = loadData().find(d => d.id === id);
+  if (!item) return;
+
+  document.getElementById('taskId').value = item.id;
+  document.getElementById('taskCode').value = item.code;
+  document.getElementById('taskDesc').value = item.desc;
+  document.getElementById('taskPic').value = item.pic;
+  document.getElementById('taskDue').value = item.due;
+  document.getElementById('taskStatus').value = item.status;
+  document.getElementById('taskApproved').checked = !!item.approved;
+  document.getElementById('taskApproved').disabled = currentUser?.role !== 'admin';
+  document.getElementById('taskNote').value = '';
+
+  tempBefore = item.before || '';
+  tempAfter = item.after || '';
+  const pb = document.getElementById('previewBefore');
+  const pa = document.getElementById('previewAfter');
+  if (tempBefore) { pb.src = tempBefore; pb.classList.remove('hidden'); } else pb.classList.add('hidden');
+  if (tempAfter) { pa.src = tempAfter; pa.classList.remove('hidden'); } else pa.classList.add('hidden');
+
+  const logList = document.getElementById('logHistoryList');
+  logList.innerHTML = (item.logs || []).map(l => `<li>• ${esc(l)}</li>`).join('');
+  document.getElementById('logHistoryBox').classList.remove('hidden');
+
+  document.getElementById('modalTitle').textContent = `Edit Tugas: ${item.code}`;
+  document.getElementById('taskModal').classList.remove('hidden');
+  document.getElementById('taskModal').classList.add('flex');
+}
+
+function closeModal() {
+  document.getElementById('taskModal').classList.add('hidden');
+  document.getElementById('taskModal').classList.remove('flex');
+}
+
+function compressImage(file, maxWidth = 800, quality = 0.7) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function previewPhoto(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const dataUrl = await compressImage(file);
+  if (type === 'before') {
+    tempBefore = dataUrl;
+    const img = document.getElementById('previewBefore');
+    img.src = tempBefore;
+    img.classList.remove('hidden');
+  } else {
+    tempAfter = dataUrl;
+    const img = document.getElementById('previewAfter');
+    img.src = tempAfter;
+    img.classList.remove('hidden');
+  }
+}
+
+document.getElementById('taskForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = loadData();
+  const id = document.getElementById('taskId').value;
+  const now = new Date().toISOString().slice(0,16).replace('T',' ');
+  const note = document.getElementById('taskNote').value.trim();
+
+  const code = document.getElementById('taskCode').value.trim();
+
+  const dup = data.find(d => d.code.toLowerCase() === code.toLowerCase() && d.id !== id);
+  if (dup) {
+    toast('Kode Work Plan sudah dipakai.', 'error');
+    return;
+  }
+
+  const payload = {
+    id: id || String(Date.now()),
+    code,
+    desc: document.getElementById('taskDesc').value.trim(),
+    pic: document.getElementById('taskPic').value,
+    due: document.getElementById('taskDue').value,
+    status: document.getElementById('taskStatus').value,
+    approved: currentUser?.role === 'admin' ? document.getElementById('taskApproved').checked : false,
+    before: tempBefore,
+    after: tempAfter
+  };
+
+  if (id) {
+    const idx = data.findIndex(d => d.id === id);
+    if (idx !== -1) {
+      const logs = data[idx].logs || [];
+      logs.push(`${now} [${currentUser.email}]: Diperbarui (${payload.status})${note ? ' - ' + note : ''}`);
+      payload.logs = logs;
+      if (currentUser?.role !== 'admin') payload.approved = data[idx].approved;
+      data[idx] = payload;
+    }
+  } else {
+    payload.logs = [`${now} [${currentUser.email}]: Tugas dibuat${note ? ' - ' + note : ''}`];
+    data.unshift(payload);
+  }
+
+  saveData(data);
+  closeModal();
+  refreshAll();
+  toast('Tugas tersimpan.', 'success');
+});
+
+function deleteTask(id) {
+  if (!confirm('Hapus tugas ini?')) return;
+  const data = loadData().filter(d => d.id !== id);
+  saveData(data);
+  refreshAll();
+  toast('Tugas dihapus.', 'success');
+}
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.remove('hidden');
+  document.getElementById('lightbox').classList.add('flex');
+}
+
+/* ============================================================
+   EXPORT / IMPORT / BACKUP / PRINT
+   ============================================================ */
+function exportCSV() {
+  const rows = getScopedData();
+  const header = ['Work Plan','Deskripsi','PIC','Target','Status','Approved'];
+  const lines = [header.join(',')];
+  rows.forEach(r => {
+    lines.push([
+      `"${r.code}"`,
+      `"${(r.desc||'').replace(/"/g,'""')}"`,
+      `"${r.pic}"`,
+      `"${r.due}"`,
+      `"${r.status}"`,
+      r.approved ? 'Yes' : 'No'
+    ].join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'maintenance_plan_2026.csv';
+  a.click();
+  toast('CSV diekspor.', 'success');
+}
+
+function backupJSON() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    data: loadData(),
+    motiv: loadMotiv()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_maintenance_plan_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast('Backup JSON dibuat.', 'success');
+}
+
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const lines = e.target.result.split(/\r?\n/).slice(1).filter(Boolean);
+    const data = loadData();
+    let count = 0;
+    lines.forEach(line => {
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
+      if (cols.length >= 2) {
+        data.push({
+          id: String(Date.now() + Math.random()),
+          code: cols[0] || 'NEW',
+          desc: cols[1] || '-',
+          pic: cols[2] || 'BUILDING',
+          due: cols[3] || '2026-12-31',
+          status: cols[4] || 'Open',
+          approved: cols[5] === 'Yes',
+          before: '', after: '',
+          logs: [`Import CSV oleh ${currentUser.email}`]
+        });
+        count++;
+      }
+    });
+    saveData(data);
+    refreshAll();
+    toast(`Berhasil impor ${count} baris.`, 'success');
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function printReport() {
+  document.getElementById('printDate').textContent = new Date().toLocaleDateString('id-ID');
+  window.print();
+}
+
+/* ============================================================
+   KELOLA USER
+   ============================================================ */
+function openUserModal() {
+  if (currentUser?.role !== 'admin') return;
+  renderUserTable();
+  resetUserForm();
+  document.getElementById('userModal').classList.remove('hidden');
+  document.getElementById('userModal').classList.add('flex');
+}
+function closeUserModal() {
+  document.getElementById('userModal').classList.add('hidden');
+  document.getElementById('userModal').classList.remove('flex');
+}
+
+function renderUserTable() {
+  const users = loadUsers();
+  const tbody = document.getElementById('userTableBody');
+  tbody.innerHTML = '';
+  users.forEach(u => {
+    const roleLabel = u.super ? 'Super Admin' : u.role === 'admin' ? 'Admin' : 'Teknisi';
+    const emailDisplay = u.super
+      ? '<span class="italic text-slate-400">(akun utama)</span>'
+      : esc(u.email);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="px-3 py-2 dark:text-slate-100">${emailDisplay}</td>
+      <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-medium ${u.role === 'admin' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">${roleLabel}</span></td>
+      <td class="px-3 py-2 text-xs dark:text-slate-300">${u.pic || '-'}</td>
+      <td class="px-3 py-2 text-right whitespace-nowrap">
+        <button onclick="editUser('${u.id}')" class="text-blue-700 dark:text-blue-400 hover:underline text-xs font-semibold mr-2">Edit</button>
+        ${u.super ? '' : `<button onclick="deleteUser('${u.id}')" class="text-red-600 dark:text-red-400 hover:underline text-xs font-semibold">Hapus</button>`}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function resetUserForm() {
+  document.getElementById('userForm').reset();
+  document.getElementById('userId').value = '';
+  document.getElementById('userEmail').disabled = false;
+  document.getElementById('userPass').type = 'password';
+}
+
+function editUser(id) {
+  const u = loadUsers().find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('userId').value = u.id;
+  document.getElementById('userEmail').value = u.super ? '' : (u.email || '');
+  document.getElementById('userEmail').disabled = !!u.super;
+  document.getElementById('userRole').value = u.role;
+  document.getElementById('userPic').value = u.pic || '';
+  document.getElementById('userPass').value = '';
+  document.getElementById('userPass').type = 'password';
+}
+
+async function deleteUser(id) {
+  const users = loadUsers();
+  const u = users.find(x => x.id === id);
+  if (!u || u.super) return;
+  if (!confirm(`Hapus user ${u.email}?`)) return;
+  saveUsers(users.filter(x => x.id !== id));
+  renderUserTable();
+  toast('User dihapus.', 'success');
+}
+
+document.getElementById('userForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('userId').value;
+  const email = document.getElementById('userEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('userPass').value;
+  const role = document.getElementById('userRole').value;
+  const pic = role === 'teknisi' ? document.getElementById('userPic').value : '';
+
+  if (role === 'teknisi' && !pic) {
+    toast('Teknisi wajib memilih PIC.', 'error');
+    return;
+  }
+
+  const users = loadUsers();
+  const editing = id ? users.find(u => u.id === id) : null;
+
+  // Cek email unik hanya untuk user non-super (super tidak punya email plaintext)
+  if (!editing || !editing.super) {
+    const dup = users.find(u => u.email && u.email.toLowerCase() === email && u.id !== id);
+    if (dup) {
+      toast('Email sudah terdaftar.', 'error');
+      return;
+    }
+  }
+
+  if (id) {
+    const idx = users.findIndex(u => u.id === id);
+    if (idx === -1) return;
+    if (users[idx].super) {
+      // Hanya boleh ubah password, tidak boleh ubah email/role
+      if (pass) {
+        users[idx].passHash = obfuscate(await sha256(pass));
+      }
+      saveUsers(users);
+      renderUserTable();
+      resetUserForm();
+      toast('Password super admin diperbarui.', 'success');
+      return;
+    }
+    users[idx].email = email;
+    users[idx].role = role;
+    users[idx].pic = pic;
+    if (pass) {
+      users[idx].passHash = obfuscate(await sha256(pass));
+    }
+  } else {
+    if (!pass) {
+      toast('Password wajib diisi untuk user baru.', 'error');
+      return;
+    }
+    users.push({
+      id: 'u-' + Date.now(),
+      email,
+      role,
+      pic,
+      super: false,
+      passHash: obfuscate(await sha256(pass))
+    });
+  }
+
+  saveUsers(users);
+  renderUserTable();
+  resetUserForm();
+  toast('User tersimpan.', 'success');
+});
+
+/* ============================================================
+   MOTIVASI MODAL
+   ============================================================ */
+function openMotivationModal() {
+  if (currentUser?.role !== 'admin') return;
+  document.getElementById('motivationText').value = loadMotiv().join('\n');
+  document.getElementById('motivationModal').classList.remove('hidden');
+  document.getElementById('motivationModal').classList.add('flex');
+}
+function closeMotivationModal() {
+  document.getElementById('motivationModal').classList.add('hidden');
+  document.getElementById('motivationModal').classList.remove('flex');
+}
+function saveMotivation() {
+  const list = document.getElementById('motivationText').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+  if (!list.length) {
+    toast('Minimal satu kalimat motivasi.', 'error');
+    return;
+  }
+  saveMotiv(list);
+  renderMotivation();
+  closeMotivationModal();
+  toast('Motivasi diperbarui.', 'success');
+}
+
+/* ============================================================
+   BOOT + LOADING
+   ============================================================ */
+(async function boot() {
+  const overlay = document.getElementById('loadingOverlay');
+  const t0 = Date.now();
+
+  try {
+    await initUsers();
+  } catch (e) {
+    console.error(e);
+  }
+
+  const sess = sessionStorage.getItem(STORAGE.SESSION);
+  if (sess) {
+    try {
+      currentUser = JSON.parse(sess);
+      enterApp();
+    } catch { /* ignore */ }
+  }
+
+  const elapsed = Date.now() - t0;
+  const wait = Math.max(0, 600 - elapsed);
+
+  setTimeout(() => {
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity .3s ease';
+    setTimeout(() => overlay.remove(), 350);
+  }, wait);
+})();
+</script>
+</body>
+</html>
